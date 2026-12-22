@@ -1,51 +1,22 @@
-# ⚡ HLS Cloud Encoder
+# HLS Cloud Encoder
 
-An ultra-low cost, hybrid pipeline that transcodes high-quality HLS streams by offloading heavy video encoding to **GitHub Actions** and distributing them globally using **Cloudflare R2**.
+This project packages recorded lessons as HTTP Live Streaming (HLS) video and uploads them to Cloudflare R2 for embedded playback.
 
----
+Zoom records each lesson, and a separate workflow backs up the original MP4 to Google Drive. This repository handles the next step, from selecting a recording to publishing the stream. The lesson site embeds the player separately.
 
-## 📐 How it Works
+## From recording to playback
 
-The entire workflow is split into 3 simple steps:
+1. Upload a local video or paste a Google Drive sharing link into the dashboard. The Express server dispatches a GitHub Actions job to fetch the recording.
+2. FFmpeg creates **one source-quality rendition**. It copies the video stream without re-encoding it and converts the first audio track to stereo AAC when present.
+3. The workflow uses rclone to upload the master playlist (`master.m3u8`), its media playlist (`source.m3u8`), the video segments (`.ts`), and a poster image (`thumbnail.jpg`) to R2.
+4. To preview the lesson, open **Stream Player** in the dashboard and paste the URL of `master.m3u8`.
 
-1. **Upload**: Drag-and-drop a video onto your local Express server dashboard.
-2. **Transcode**: The server triggers a remote **GitHub Actions** runner to download the video, detect its vertical resolution (to prevent wasteful upscaling), and transcode it using FFmpeg.
-3. **Host**: The runner syncs the finished multi-bitrate HLS files (`.m3u8`, `.ts`) and a poster image (`thumbnail.jpg`) directly to your **Cloudflare R2** bucket, then alerts your local server to clean up the source files.
+## Why R2?
 
----
+R2 charges no egress fees for streaming data out of storage. Storage and requests can still incur charges, and Infrequent Access adds retrieval fees. See [Cloudflare’s R2 pricing](https://developers.cloudflare.com/r2/pricing/).
 
-## 💸 Cost Comparison (1 TB Storage + 5 TB Streaming Egress / Month)
+## Setup
 
-Typical hosting providers penalize video delivery with heavy data transfer (egress) fees. Because **Cloudflare R2 charges \$0.00 egress**, operational costs remain completely flat:
+Follow the [setup guide](./steps.md) to configure GitHub Actions, connect R2, and run the dashboard locally.
 
-| Platform | Storage Cost (1 TB) | Egress Bandwidth Cost (5 TB) | Total Monthly Cost |
-| :--- | :--- | :--- | :--- |
-| **AWS S3 + CloudFront** | \$23.00 | \$450.00 | **\$473.00** |
-| **Bunny CDN (Storage & Stream)** | \$10.00 | \$25.00 | **\$35.00** |
-| **Cloudflare R2 + GitHub Actions** | \$15.00 | **\$0.00** (Free egress) | **\$15.00** (Flat) |
-
----
-
-## 🚀 Quick Start
-
-Get your local server and preview dashboard running in three simple commands:
-
-```bash
-# 1. Install dependencies
-npm install
-
-# 2. Configure credentials (copy the template and fill in your values)
-cp .env.example .env
-
-# 3. Launch the server
-npm start
-```
-
-*Note: For the full step-by-step setup regarding GitHub Secrets, PAT tokens, and ngrok tunneling configurations, see [steps.md](file:///C:/Users/Spy/Desktop/cheap%20video%20encoding/steps.md).*
-
----
-
-## 💖 Credits
-
-Inspired by the cloud video encoding architecture from [developedbyed](https://www.youtube.com/@developedbyed) on YouTube.
-
+The cloud encoding architecture was inspired by developedbyed on YouTube.
