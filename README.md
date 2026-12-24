@@ -1,5 +1,7 @@
 # ⚡ HLS Cloud Encoder
 
+![README views](https://visitor-badge.laobi.icu/badge?page_id=spyisme.hls-encoding&left_text=views)
+
 An ultra-low cost, hybrid pipeline that transcodes high-quality HLS streams by offloading heavy video encoding to **GitHub Actions** and distributing them globally using **Cloudflare R2**.
 
 ---
